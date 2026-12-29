@@ -294,55 +294,62 @@ $heroVariants = array_map(static fn($v) => [
     </section>
 
     <!-- Divider -->
-    <span class="mb-8 flex items-center">
+    <span class="flex items-center">
         <span class="h-px flex-1 bg-linear-to-r from-transparent to-gray-300"></span>
 
         <span class="h-px flex-1 bg-linear-to-l from-transparent to-gray-300"></span>
     </span>
 
     <!-- Contact form -->
-    <div id="vehicle-contact-form"
-        class="mb-6 mx-4 sm:mx-auto w-auto sm:w-full max-w-2xl bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
-        <h3 class="text-slate-800 font-semibold text-xl text-center uppercase tracking-wider mb-6">
-            Inquire About This Vehicle
-        </h3>
-        <form @submit.prevent="onSubmitContact($event)" class="space-y-5" action="#" method="post">
+    <section id="vehicle-contact-form" class="scroll-mt-16 max-w-7xl mx-auto px-6 md:px-8 py-20"
+        aria-labelledby="contact-heading">
+        <!-- Header -->
+        <div class="text-center max-w-2xl mx-auto mb-16">
+            <h2 id="contact-heading" class="text-3xl md:text-4xl font-semibold tracking-tight">
+                Inquire about the <?= $cc->vehicle_title ?>
+            </h2>
+            <p class="text-gray-600 mt-4">
+                Leave your details and our team will get back to you.
+            </p>
+        </div>
+
+        <form @submit.prevent="onSubmitContact($event)" class="max-w-2xl mx-auto space-y-8" action="#" method="post">
             <?= csrf_field('csrf_field') ?>
             <input type="hidden" name="vehicle" value="<?= $cc->vehicle_no ?>">
-            <div class="grid sm:grid-cols-2 gap-5">
+            <div class="grid sm:grid-cols-2 gap-8">
                 <div>
-                    <label for="contact-name" class="block text-sm font-medium text-slate-700 mb-1.5">Name</label>
-                    <input type="text" id="contact-name" name="name" required
-                        class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-800 placeholder-slate-400 focus:border-red-600 focus:ring-2 focus:ring-red-600 outline-none transition"
+                    <label for="contact-name" class="block text-sm text-gray-500">Name</label>
+                    <input type="text" id="contact-name" name="name" autocomplete="name" required
+                        class="w-full border-0 border-b border-gray-300 bg-transparent px-0 py-2.5 text-black placeholder-gray-400 focus:border-red-600 focus:ring-0 focus:shadow-[0_1px_0_0_var(--color-red-600)] outline-none transition"
                         placeholder="Your name" />
                 </div>
                 <div>
-                    <label for="contact-email" class="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
-                    <input type="email" id="contact-email" name="email" required
-                        class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-800 placeholder-slate-400 focus:border-red-600 focus:ring-2 focus:ring-red-600 outline-none transition"
+                    <label for="contact-email" class="block text-sm text-gray-500">Email</label>
+                    <input type="email" id="contact-email" name="email" autocomplete="email" required
+                        class="w-full border-0 border-b border-gray-300 bg-transparent px-0 py-2.5 text-black placeholder-gray-400 focus:border-red-600 focus:ring-0 focus:shadow-[0_1px_0_0_var(--color-red-600)] outline-none transition"
                         placeholder="you@example.com" />
                 </div>
             </div>
             <div>
-                <label for="contact-phone" class="block text-sm font-medium text-slate-700 mb-1.5">Phone</label>
-                <input type="tel" id="contact-phone" name="phone"
-                    class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-800 placeholder-slate-400 focus:border-red-600 focus:ring-2 focus:ring-red-600 outline-none transition"
+                <label for="contact-phone" class="block text-sm text-gray-500">Phone</label>
+                <input type="tel" id="contact-phone" name="phone" autocomplete="tel"
+                    class="w-full border-0 border-b border-gray-300 bg-transparent px-0 py-2.5 text-black placeholder-gray-400 focus:border-red-600 focus:ring-0 focus:shadow-[0_1px_0_0_var(--color-red-600)] outline-none transition"
                     placeholder="+63 123 456 7890" />
             </div>
             <div>
-                <label for="contact-message" class="block text-sm font-medium text-slate-700 mb-1.5">Message</label>
+                <label for="contact-message" class="block text-sm text-gray-500">Message</label>
                 <textarea id="contact-message" name="message" rows="4" required
-                    class="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-slate-800 placeholder-slate-400 focus:border-red-500 focus:ring-2 focus:ring-red-500 outline-none transition resize-y"
+                    class="w-full border-0 border-b border-gray-300 bg-transparent px-0 py-2.5 text-black placeholder-gray-400 focus:border-red-600 focus:ring-0 focus:shadow-[0_1px_0_0_var(--color-red-600)] outline-none transition resize-y"
                     placeholder="How can we help?"></textarea>
             </div>
-            <div class="lg:flex lg:justify-center">
+            <div class="text-center">
                 <button type="submit"
-                    class="items-center w-full sm:w-auto px-8 py-3 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-700 focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-colors">
+                    class="w-full sm:w-auto px-10 py-3 bg-red-600 text-white text-sm font-semibold cursor-pointer hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 transition-colors">
                     Send message
                 </button>
             </div>
         </form>
-    </div>
+    </section>
 
     <!-- SweetAlert2 template: Preline accordion (popup uses customClass for container style) -->
     <template id="swal-vehicles-accordion">
