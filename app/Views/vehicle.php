@@ -1,12 +1,6 @@
 <?= $this->extend("layout/default"); ?>
 <?= $this->section("mainContent"); ?>
 
-<section class="relative bg-gray-300 text-black">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
-        <h1 class="text-4xl md:text-5xl font-bold mt-4 mb-4"><?= $cc->vehicle_title ?>
-    </div>
-</section>
-
 <?php
 $heroVariants = array_map(static fn($v) => [
     'id' => (int) $v->variant_no,
@@ -25,7 +19,15 @@ $heroVariants = array_map(static fn($v) => [
 ?>
 <div x-data="vehiclePage(<?= esc(json_encode($heroVariants)) ?>, <?= (int) $cc->variant_no ?>)">
     <!-- Main Layout -->
-    <main class="flex-1 max-w-7xl mx-auto px-6 md:px-8 py-16 md:py-20">
+    <main class="flex-1 max-w-7xl mx-auto px-6 md:px-8 pt-8 pb-16 md:pb-20">
+        <a href="showroom"
+            class="inline-flex items-center gap-2 mb-8 text-sm text-gray-500 hover:text-red-600 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            Back to showroom
+        </a>
+
         <div x-ref="hero"
             class="scroll-mt-24 grid grid-cols-1 lg:grid-cols-2 gap-12 items-start lg:items-center">
             <!-- Left: Vehicle Image -->
@@ -68,7 +70,7 @@ $heroVariants = array_map(static fn($v) => [
 
                 <!-- Vehicle Name -->
                 <div>
-                    <h1 class="text-2xl font-semibold tracking-tight">
+                    <h1 class="text-4xl md:text-5xl font-semibold tracking-tight">
                         <?= $cc->vehicle_title ?>
                     </h1>
                     <p class="text-sm text-gray-500 mt-1" x-text="selected.model"><?= esc($cc->variant_model) ?></p>
