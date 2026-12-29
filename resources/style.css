@@ -7,6 +7,16 @@
 
 @theme {
   --font-sans: 'ToyotaType', sans-serif;
+  --font-mono: 'ToyotaType', monospace;
+
+  --animate-color-title: color-title 0.5s ease-out both;
+
+  @keyframes color-title {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
 }
 
 /* Preline UI */

@@ -7,17 +7,33 @@
     </div>
 </section>
 
-<div x-data="vehiclePage()">
+<?php
+$heroVariants = array_map(static fn($v) => [
+    'id' => (int) $v->variant_no,
+    'model' => $v->variant_model,
+    'image' => 'uploads/img/variants/' . $v->variant_filename,
+    'showPrice' => (bool) $v->variant_isshowprice,
+    'price' => number_format((float) $v->variant_price),
+    'priceMonth' => number_format((float) $v->variant_price_month),
+    'colors' => array_map(static fn($asset) => [
+        'id' => (int) $asset['photo_no'],
+        'title' => $asset['color_title'],
+        'hex' => $asset['color_hex_value'],
+        'image' => 'uploads/img/variants/' . $asset['variant_filename'],
+    ], $v->assets),
+], $variants);
+?>
+<div x-data="vehiclePage(<?= esc(json_encode($heroVariants)) ?>, <?= (int) $cc->variant_no ?>)">
     <!-- Main Layout -->
     <main class="flex-1 max-w-7xl mx-auto px-6 md:px-8 py-16 md:py-20">
-        <div x-data="{ activeImage: 'uploads/img/variants/<?= $cc->variant_filename ?>', isLoading: true}"
-            class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start lg:items-center">
+        <div x-ref="hero"
+            class="scroll-mt-24 grid grid-cols-1 lg:grid-cols-2 gap-12 items-start lg:items-center">
             <!-- Left: Vehicle Image -->
             <div class="w-full flex justify-center">
                 <div class="w-full max-w-4xl aspect-21/9 lg:aspect-video flex justify-center items-center">
-                    <img @load="isLoading = false" x-cloak x-show="!isLoading" :src="activeImage"
-                        class="w-full h-full object-contain" alt="" />
-                    <div x-show="isLoading"
+                    <img @load="heroLoading = false" @error="heroLoading = false" x-cloak x-show="!heroLoading" :src="heroImage"
+                        class="w-full h-full object-contain" :alt="selected.model" />
+                    <div x-show="heroLoading"
                         class="m-auto animate-spin inline-block size-8 border-3 border-current border-t-transparent rounded-[999px] text-primary"
                         role="status" aria-label="loading">
                         <span class="sr-only">Loading...</span>
@@ -33,12 +49,20 @@
                         EXPLORE COLORS*
                     </p>
                     <div class="flex justify-center lg:justify-start gap-3">
-                        <?php foreach ($cc->assets as $asset): ?>
-                            <button
-                                @click="activeImage = 'uploads/img/variants/<?= $asset['variant_filename'] ?>'; isLoading: true;"
-                                style="background-color: <?= $asset['color_hex_value'] ?>;"
+                        <template x-for="color in selected.colors" :key="color.id">
+                            <button type="button" @click="setHeroImage(color.image)"
+                                :style="{ backgroundColor: color.hex }" :title="color.title" :aria-label="color.title"
                                 class="w-8 h-8 rounded-full border hover:scale-95"></button>
-                        <?php endforeach; ?>
+                        </template>
+                    </div>
+
+                    <!-- Color name. The fixed height stops the layout from jumping. -->
+                    <div class="h-6 mt-3" aria-live="polite">
+                        <!-- Keyed on the title so each change makes a new element and replays the animation -->
+                        <template x-for="title in [colorTitle]" :key="title">
+                            <p x-text="title"
+                                class="text-sm font-extralight motion-safe:animate-color-title"></p>
+                        </template>
                     </div>
                 </div>
 
@@ -47,27 +71,21 @@
                     <h1 class="text-2xl font-semibold tracking-tight">
                         <?= $cc->vehicle_title ?>
                     </h1>
-                    <p class="text-sm text-gray-500 mt-1">Variant / Trim Description</p>
+                    <p class="text-sm text-gray-500 mt-1" x-text="selected.model"><?= esc($cc->variant_model) ?></p>
                 </div>
 
-                <?php if ($cc->variant_isshowprice): ?>
-                    <!-- Pricing -->
-                    <div class="space-y-1">
-                        <p class="text-xs tracking-widest text-gray-500">STARTS AT</p>
-                        <p class="text-3xl font-semibold">
-                            PHP <?= number_format($cc->variant_price) ?><span class="text-sm font-normal">*</span>
-                            <span class="text-sm text-gray-500">MSRP</span>
-                        </p>
-                        <p class="text-sm text-gray-600">PHP <?= number_format($cc->variant_price_month) ?>* / mo</p>
-                    </div>
-                <?php endif ?>
+                <!-- Pricing -->
+                <div x-cloak x-show="selected.showPrice" class="space-y-1">
+                    <p class="text-xs tracking-widest text-gray-500">STARTS AT</p>
+                    <p class="text-3xl font-semibold">
+                        PHP <span x-text="selected.price"></span><span class="text-sm font-normal">*</span>
+                        <span class="text-sm text-gray-500">MSRP</span>
+                    </p>
+                    <p class="text-sm text-gray-600">PHP <span x-text="selected.priceMonth"></span>* / mo</p>
+                </div>
 
                 <!-- Disclaimer -->
                 <div class="text-xs text-gray-400 leading-relaxed">
-                    <p>
-                        * Computations are estimates only. Pricing and availability may
-                        vary by variant.
-                    </p>
                     <p class="mt-2">
                         * Vehicle image shown may not reflect actual unit.
                     </p>
@@ -104,56 +122,82 @@
             </p>
         </div>
 
-        <!-- Variant Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
-            <!-- Card -->
-            <?php foreach ($variants as $row): ?>
-                <div x-data="{ activeImage: 'uploads/img/variants/<?= $row->variant_filename ?>', isLoading: true}"
-                    class="space-y-4">
-                    <div class="w-full max-w-4xl aspect-21/9 lg:aspect-video flex justify-center items-center">
-                        <img @load="isLoading = false" x-cloak x-show="!isLoading" :src="activeImage"
-                            class="w-full h-full object-contain" alt="" />
-                        <div x-show="isLoading"
-                            class="m-auto animate-spin inline-block size-8 border-3 border-current border-t-transparent rounded-[999px] text-primary"
-                            role="status" aria-label="loading">
-                            <span class="sr-only">Loading...</span>
+        <!-- Variant Carousel -->
+        <div x-data="variantCarousel" @resize.window="update()" role="region" aria-label="Variants"
+            aria-roledescription="carousel">
+            <!-- The padding keeps the selected card's outline from being clipped -->
+            <div x-ref="track" @scroll.passive="update()"
+                class="flex gap-10 p-3 scroll-px-3 overflow-x-auto snap-x snap-mandatory motion-safe:scroll-smooth [scrollbar-width:none]">
+                <!-- Card -->
+                <?php foreach ($variants as $row): ?>
+                    <div x-data="{ activeImage: 'uploads/img/variants/<?= $row->variant_filename ?>', isLoading: true}"
+                        @click="selectVariant(<?= (int) $row->variant_no ?>, activeImage)"
+                        :class="selectedId === <?= (int) $row->variant_no ?> && 'outline-2 outline-offset-8 outline-red-600'"
+                        class="shrink-0 basis-full sm:basis-[calc((100%-2.5rem)/2)] lg:basis-[calc((100%-5rem)/3)] snap-start space-y-4 cursor-pointer rounded-lg">
+                        <div class="w-full max-w-4xl aspect-21/9 lg:aspect-video flex justify-center items-center">
+                            <img @load="isLoading = false" x-cloak x-show="!isLoading" :src="activeImage"
+                                class="w-full h-full object-contain" alt="" />
+                            <div x-show="isLoading"
+                                class="m-auto animate-spin inline-block size-8 border-3 border-current border-t-transparent rounded-[999px] text-primary"
+                                role="status" aria-label="loading">
+                                <span class="sr-only">Loading...</span>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="flex justify-center items-center lg:justify-start gap-3">
-                        <span class="text-xs text-primary-700">Available in</span>
-                        <?php foreach ($row->assets as $asset): ?>
-                            <button
-                                @click="activeImage = 'uploads/img/variants/<?= $asset['variant_filename'] ?>'; isLoading = true"
-                                style="background-color: <?= $asset['color_hex_value'] ?>;"
-                                class="w-4 h-4 rounded-full border"></button>
+                        <div class="flex justify-center items-center lg:justify-start gap-3">
+                            <span class="text-xs text-primary-700">Available in</span>
+                            <?php foreach ($row->assets as $asset): ?>
+                                <button type="button"
+                                    @click.stop="const image = 'uploads/img/variants/<?= $asset['variant_filename'] ?>'; if (image !== activeImage) { isLoading = true; activeImage = image }"
+                                    style="background-color: <?= $asset['color_hex_value'] ?>;"
+                                    class="w-4 h-4 rounded-full border"></button>
+                            <?php endforeach; ?>
+                        </div>
+
+                        <div>
+                            <h4 class="font-bold text-xl">
+                                <!-- Click bubbles up to the card -->
+                                <button type="button" class="text-left cursor-pointer"
+                                    :aria-pressed="selectedId === <?= (int) $row->variant_no ?>"><?= $row->variant_model ?></button>
+                            </h4>
+                            <?php if ($row->variant_isshowprice): ?>
+                                <!-- Price -->
+                                <p class="text-md text-gray-600">PHP <?= number_format($row->variant_price, 0) ?> MSRP</p>
+                                <p class="text-md text-gray-500">PHP <?= number_format($row->variant_price_month, 0) ?> / mo</p>
+                            <?php endif; ?>
+                        </div>
+
+                        <?php foreach ($row->specifications as $spec): ?>
+                            <p class="text-sm md:text-black text-gray-800 leading-relaxed">
+                                <span class="font-bold"><?= $spec['scat_title'] ?>:</span>
+                                <?= $spec['vs_value'] ?>
+                            </p>
                         <?php endforeach; ?>
+
+                        <button type="button" @click.stop='showAccordionModal(<?= json_encode($row->fullSpecifications) ?>)'
+                            class="text-sm font-semibold text-red-600 hover:underline">
+                            Full specs →
+                        </button>
                     </div>
+                <?php endforeach; ?>
+            </div>
 
-                    <div>
-                        <h4 class="font-bold text-xl"><?= $row->variant_model ?></h4>
-                        <?php if ($row->variant_isshowprice): ?>
-                            <!-- Price -->
-                            <p class="text-md text-gray-600">PHP <?= number_format($row->variant_price, 0) ?> MSRP</p>
-                            <p class="text-md text-gray-500">PHP <?= number_format($row->variant_price_month, 0) ?> / mo</p>
-                        <?php endif; ?>
-                    </div>
-
-                    <?php foreach ($row->specifications as $spec): ?>
-                        <p class="text-sm md:text-black text-gray-800 leading-relaxed">
-                            <span class="font-bold"><?= $spec['scat_title'] ?>:</span>
-                            <?= $spec['vs_value'] ?>
-                        </p>
-                    <?php endforeach; ?>
-
-                    <button type="button" @click='showAccordionModal(<?= json_encode($row->fullSpecifications) ?>)'
-                        class="text-sm font-semibold text-red-600 hover:underline">
-                        Full specs →
-                    </button>
-                </div>
-            <?php endforeach; ?>
+            <!-- Arrows, hidden when every card already fits -->
+            <div x-cloak x-show="!(atStart && atEnd)" class="flex justify-center gap-3 mt-8">
+                <button type="button" @click="move(-1)" :disabled="atStart" aria-label="Previous variant"
+                    class="inline-flex justify-center items-center size-10 rounded-full border border-gray-200 bg-white text-gray-700 shadow-sm cursor-pointer hover:bg-gray-50 disabled:opacity-40 disabled:cursor-default">
+                    <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" />
+                    </svg>
+                </button>
+                <button type="button" @click="move(1)" :disabled="atEnd" aria-label="Next variant"
+                    class="inline-flex justify-center items-center size-10 rounded-full border border-gray-200 bg-white text-gray-700 shadow-sm cursor-pointer hover:bg-gray-50 disabled:opacity-40 disabled:cursor-default">
+                    <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m9 18 6-6-6-6" />
+                    </svg>
+                </button>
+            </div>
         </div>
-
     </section>
     <span class="flex items-center">
         <span class="h-px flex-1 bg-linear-to-r from-transparent to-gray-300"></span>
