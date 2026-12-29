@@ -221,86 +221,152 @@
 </section>
 
 <!-- Team Section -->
-<section id="team" class="bg-white text-black py-16 px-6 scroll-p-24 md:px-16 lg:px-24 xl:px-32">
-    <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+<?php $agents ??= []; // filled by your controller 
+?>
+<?php if (! empty($agents)): ?>
+    <style>
+        #team .team-card {
+            scale: .82;
+            transition: scale .5s, border-color .5s;
+        }
 
-        <div class="flex flex-col items-center lg:items-start gap-6">
-            <h2 class="text-center lg:text-left text-4xl md:text-5xl/16 max-w-lg leading-tight text-black">
-                The team driving the brand forward.
+        #team .team-photo {
+            border-color: #e4e4e7;
+        }
+
+        /* Center card = first ".active" slide */
+        #team .hs-carousel-slide.active .team-card {
+            scale: 1;
+            border-color: #eb0a1e;
+        }
+
+        #team .hs-carousel-slide.active .team-photo {
+            border-color: #eb0a1e;
+        }
+
+        /* Preline also marks the slides after it as ".active", so reset those */
+        #team .hs-carousel-slide.active~.hs-carousel-slide.active .team-card {
+            scale: .82;
+            border-color: transparent;
+        }
+
+        #team .hs-carousel-slide.active~.hs-carousel-slide.active .team-photo {
+            border-color: #e4e4e7;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #team .team-card {
+                transition: none;
+            }
+        }
+    </style>
+    <section id="team" aria-labelledby="team-title" class="scroll-mt-24 overflow-hidden bg-zinc-100 px-6 py-16 lg:py-24">
+        <div class="mx-auto max-w-5xl">
+            <h2 id="team-title" class="text-center text-3xl font-bold tracking-tight text-zinc-950 sm:text-4xl">
+                Meet the Dagupan team
             </h2>
-            <p class="text-center lg:text-left text-sm text-black max-w-md">
-                Our marketing specialists, strategists, and storytellers connect
-                drivers with the innovation and reliability of Toyota Motor
-                Corporation through campaigns that inspire trust and loyalty.
-            </p>
-            <a href="/agents"
-                class="group relative inline-flex h-12 items-center justify-center overflow-hidden rounded-md border border-red-600 bg-red-600 px-6 font-medium text-white transition-all duration-100 [box-shadow:5px_5px_rgb(153_27_27)] active:translate-x-0.75 active:translate-y-0.75 active:[box-shadow:0px_0px_rgb(153_27_27)]">
-                See more
-            </a>
-        </div>
 
-        <!-- Right column: team photo -->
-        <div class="relative aspect-[4/3] w-full overflow-hidden rounded-none border border-gray-200 bg-gray-100">
-            <span class="absolute inset-0 grid place-items-center text-sm font-medium text-gray-500">
-                Team photo
-            </span>
+            <div data-hs-carousel='{
+                "loadingClasses": "opacity-0",
+                "slidesQty": { "xs": 1, "sm": 3 },
+                "currentIndex": <?= intdiv(count($agents), 2) ?>,
+                "isCentered": true,
+                "isDraggable": true,
+                "isAutoPlay": true,
+                "speed": 4000,
+                "isInfiniteLoop": true
+            }' class="relative mt-10">
 
-            <!-- When your photo is ready, remove the span above and uncomment this image. -->
-            <img src="/img/team-photo.jpg" alt="Toyota Dagupan City marketing team" loading="lazy"
-                class="absolute inset-0 h-full w-full object-cover object-center" />
+                <div class="hs-carousel relative min-h-[31rem] w-full overflow-hidden">
+                    <div class="hs-carousel-body absolute inset-y-0 start-0 flex flex-nowrap opacity-0 transition-transform duration-700 hs-carousel:dragging:transition-none motion-reduce:transition-none">
 
-        </div>
-        <!-- Right Content - Image Gallery -->
-        <!-- <div class="grid grid-cols-2 gap-6 max-w-2xl mx-auto lg:mx-0">
-            <?php for ($i = 0; $i < count($agents); $i++): ?>
-                <?php if (($i + 1) % 2 != 0): ?>
-                    <div class="group relative overflow-hidden rounded-2xl shadow-xl cursor-pointer">
-                        <img class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                            src="/img/agents/<?= $agents[$i]->agent_photo ?>" alt="Team Member 1" />
-                        <div
-                            class="absolute bottom-0 left-0 right-0 bg-linear-to-t from-black/90 via-black/60 to-transparent p-4">
-                            <h3 class="text-white font-semibold text-lg mb-1">
-                                <?php echo "{$agents[$i]->agent_fname} {$agents[$i]->agent_lname}" ?>
-                            </h3>
-                            <div class="space-y-1 text-xs text-gray-300">
-                                <p><?= $agents[$i]->agent_email ?></p>
-                                <p><?= $agents[$i]->agent_contact ?></p>
-                                <div class="flex gap-3 items-center">
-                                </div>
+                        <?php foreach ($agents as $agent): ?>
+                            <?php $name = trim("{$agent->agent_fname} {$agent->agent_lname}"); ?>
+                            <div class="hs-carousel-slide flex cursor-grab items-center justify-center px-1 lg:px-3">
+                                <article class="flex w-full max-w-72 team-card flex-col items-center rounded-[2rem] border-2 border-transparent bg-white px-3 py-8 text-center lg:px-6 lg:py-10 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.14)]">
+
+                                    <!-- Photo with thin ring -->
+                                    <?php $photo = basename((string) $agent->agent_photo); ?>
+                                    <?php if ($photo !== '' && is_file(FCPATH . 'img/agents/' . $photo)): ?>
+                                        <img src="<?= esc('/img/agents/' . rawurlencode($photo), 'attr') ?>" alt="<?= esc($name, 'attr') ?>"
+                                            draggable="false" loading="lazy"
+                                            class="size-28 rounded-full border-2 team-photo bg-zinc-100 object-cover object-top p-1 lg:size-36">
+                                    <?php else: ?>
+                                        <div role="img" aria-label="<?= esc($name, 'attr') ?>"
+                                            class="team-photo flex size-28 shrink-0 items-center justify-center rounded-full border-2 bg-zinc-100 text-3xl font-semibold uppercase text-zinc-500 lg:size-36">
+                                            <?= esc(mb_substr(trim((string) $agent->agent_fname), 0, 1) . mb_substr(trim((string) $agent->agent_lname), 0, 1)) ?>
+                                        </div>
+                                    <?php endif; ?>
+
+                                    <h3 class="mt-7 flex items-center justify-center gap-2 text-lg font-extrabold text-black">
+                                        <?= esc($name) ?>
+                                        <?php if (! empty($agent->agent_verified)): ?>
+                                            <svg class="size-5 shrink-0" viewBox="0 0 24 24" role="img" aria-label="Verified">
+                                                <path fill="currentColor" d="m12 1 3 2.3 3.8-.1 1.1 3.6L23 9l-1.3 3L23 15l-3.1 2.2-1.1 3.6-3.8-.1-3 2.3-3-2.3-3.8.1-1.1-3.6L1 15l1.3-3L1 9l3.1-2.2 1.1-3.6 3.8.1z" />
+                                                <path fill="none" stroke="#fff" stroke-width="2.2" d="m8 12 3 3 5-6" />
+                                            </svg>
+                                        <?php endif; ?>
+                                    </h3>
+                                    <p class="mt-4 text-sm text-gray-400">Marketing Professional</p>
+
+                                    <span aria-hidden="true" class="mt-5 h-px w-full bg-gray-200"></span>
+
+                                    <!-- Contact details -->
+                                    <ul class="mt-5 w-full space-y-2 text-left text-xs leading-4 text-gray-700">
+                                        <li>
+                                            <a href="tel:<?= esc($agent->agent_contact, 'attr') ?>" class="flex items-start gap-2 hover:text-[#eb0a1e]">
+                                                <svg class="size-4 shrink-0 text-[#eb0a1e]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z" />
+                                                </svg>
+                                                <span class="min-w-0 break-all"><?= esc($agent->agent_contact) ?></span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="mailto:<?= esc($agent->agent_email, 'attr') ?>" class="flex items-start gap-2 hover:text-[#eb0a1e]">
+                                                <svg class="size-4 shrink-0 text-[#eb0a1e]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M3 6h18v12H3zM3 7l9 6 9-6" />
+                                                </svg>
+                                                <span class="min-w-0 [overflow-wrap:anywhere]"><?= str_replace('@', '<wbr>@', esc($agent->agent_email)) ?></span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </article>
                             </div>
-                        </div>
-                    </div>
-                <?php else: ?>
-                    <div class="group relative overflow-hidden rounded-2xl shadow-xl cursor-pointer mt-12">
-                        <img class="w-full h-80 object-cover transition-transform duration-300 group-hover:scale-105"
-                            src="/img/agents/<?= $agents[$i]->agent_photo ?>" alt="Team Member 2" />
-                        <div
-                            class="absolute bottom-0 left-0 right-0 bg-linear-to-t from-black/90 via-black/60 to-transparent p-4">
-                            <h3 class="text-white font-semibold text-lg mb-1">
-                                <?php echo "{$agents[$i]->agent_fname} {$agents[$i]->agent_lname}" ?>
-                            </h3>
-                            <p class="text-gray-300 text-xs mb-2">Marketing Professional</p>
-                            <div class="space-y-1 text-xs text-gray-300">
-                                <p><?= $agents[$i]->agent_email ?></p>
-                                <p><?= $agents[$i]->agent_contact ?></p>
-                                <div class="flex gap-3 items-center">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                <?php endif; ?>
-            <?php endfor; ?>
-        </div> -->
-    </div>
+                        <?php endforeach; ?>
 
-    <!-- Maps Section -->
-    <div class="mx-auto mt-12 w-full max-w-7xl overflow-hidden rounded-none border border-gray-200 bg-gray-100">
-        <iframe title="Map showing Toyota Dagupan City"
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4708.682025810466!2d120.35196117588455!3d16.021087840723517!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x339142aa96efffff%3A0x65e74340954e7a4a!2sTOYOTA%20DAGUPAN%20CITY%20Inc!5e1!3m2!1sen!2sph!4v1795151057079!5m2!1sen!2sph"
-            class="block h-72 w-full border-0 md:h-96" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-            allowfullscreen>
-        </iframe>
-    </div>
-</section>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="mt-6 flex items-center justify-center gap-5">
+                    <button type="button" aria-label="Previous team member"
+                        class="hs-carousel-prev inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-zinc-950 shadow"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M19 12H5m6-6-6 6 6 6" />
+                        </svg></button>
+
+                    <div class="hs-carousel-pagination flex items-center gap-3">
+                        <?php foreach ($agents as $agent): ?>
+                            <span class="hs-carousel-pagination-item size-2.5 cursor-pointer rounded-full bg-zinc-300 transition-all [&.active]:w-10 [&.active]:bg-[#eb0a1e]"></span>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <button type="button" aria-label="Next team member"
+                        class="hs-carousel-next inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-zinc-950 shadow"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14m-6-6 6 6-6 6" />
+                        </svg></button>
+                </div>
+            </div>
+        </div>
+    </section>
+<?php endif; ?>
+
+<!-- Maps Section -->
+<div class="mx-auto mt-12 mb-12 w-full max-w-7xl overflow-hidden rounded-none border border-gray-200 bg-gray-100">
+    <iframe title="Map showing Toyota Dagupan City"
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4708.682025810466!2d120.35196117588455!3d16.021087840723517!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x339142aa96efffff%3A0x65e74340954e7a4a!2sTOYOTA%20DAGUPAN%20CITY%20Inc!5e1!3m2!1sen!2sph!4v1795151057079!5m2!1sen!2sph"
+        class="block h-72 w-full border-0 md:h-96" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen>
+    </iframe>
+</div>
 
 <?= $this->endSection() ?>
