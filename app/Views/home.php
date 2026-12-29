@@ -149,116 +149,76 @@
 </section>
 
 <!-- HERO SECTION -->
-<!-- <section class="relative lg:grid lg:h-screen lg:place-content-center">
-    <div class="absolute inset-0 -z-10">
-        <img src="/static/toyota-bg.jpg" class="h-full w-full object-cover" alt="" />
-        <div class="absolute inset-0 bg-black/60"></div>
-    </div>
-    <div
-        class="mx-auto w-screen max-w-7xl px-4 py-16 sm:px-6 sm:py-24 md:grid md:grid-cols-2 md:items-center md:gap-4 lg:px-8 lg:py-32">
-        <div class="max-w-prose text-left text-white">
-            <h1 class="text-4xl font-bold sm:text-5xl">
-                Driven by
-                <strong class="text-red-500"> Innovation. </strong>
-                Powered by Results
-            </h1>
+<section aria-labelledby="hero-title" class="bg-zinc-950 text-white">
+    <div x-data="{ shown: false }" x-intersect:enter.once="shown = true" :data-shown="shown"
+        class="group/r relative isolate flex min-h-[32rem] items-end overflow-hidden sm:min-h-[36rem] lg:min-h-[clamp(36rem,82vh,52rem)]">
 
-            <p class="mt-4 text-base sm:text-lg/relaxed text-white/90">
-                Welcome to Toyota Dagupan
+        <img src="/static/toyota-bg.png" alt="" fetchpriority="high"
+            class="absolute inset-0 -z-20 h-full w-full object-cover object-[65%_center] transition-transform duration-[2400ms] ease-out motion-reduce:transition-none motion-safe:scale-105 group-data-[shown=true]/r:scale-100 lg:object-center">
+        <div aria-hidden="true" class="absolute inset-0 -z-10 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent"></div>
+        <div aria-hidden="true" class="absolute inset-0 -z-10 bg-gradient-to-b from-zinc-950/70 via-zinc-950/20 to-transparent"></div>
+
+        <div class="mx-auto w-full max-w-7xl px-6 pb-14 pt-24 transition-all duration-1000 ease-out motion-reduce:transition-none motion-safe:translate-y-4 motion-safe:opacity-0 group-data-[shown=true]/r:translate-y-0 group-data-[shown=true]/r:opacity-100 sm:px-10 lg:px-12 lg:pb-20">
+            <h1 id="hero-title" class="text-4xl font-semibold tracking-tight sm:text-5xl">
+                The power is yours.
+            </h1>
+            <p class="mt-4 max-w-md text-base leading-7 text-zinc-300">
+                Discover a new perspective on every drive.
+                Your next chapter begins with Toyota Dagupan.
             </p>
         </div>
     </div>
-</section> -->
-
-<!-- Hero / Editorial Section -->
-<section aria-labelledby="hero-title" class="bg-white text-zinc-950">
-
-    <!-- Full-width campaign photograph -->
-    <div class="relative isolate flex min-h-[30rem] items-end overflow-hidden
-                bg-zinc-900 sm:min-h-[36rem] lg:min-h-[clamp(36rem,75vh,52rem)]">
-
-        <img src="/static/toyota-bg.jpg" alt="" class="absolute inset-0 -z-20 h-full w-full object-cover
-                   object-[65%_center] lg:object-center">
-
-        <!-- Keep the headline readable and the upper photo visible -->
-        <div aria-hidden="true" class="absolute inset-0 -z-10
-                   bg-gradient-to-t from-black/85 via-black/25 to-transparent
-                   lg:bg-gradient-to-r lg:from-black/80 lg:via-black/25"></div>
-
-        <div class="mx-auto w-full max-w-7xl px-6 pb-10 pt-24
-                    sm:px-10 sm:pb-14 lg:px-12 lg:pb-20">
-            <h1 id="hero-title" class="text-[clamp(2.5rem,7vw,6.5rem)] font-bold uppercase
-                       leading-[0.94] tracking-tight text-white">
-                <span class="block">Dealer</span>
-                <span class="block">quote</span>
-            </h1>
-        </div>
-    </div>
-
-    <!-- Editorial band -->
-    <div class="mx-auto grid max-w-7xl gap-5 px-6 py-10
-                sm:px-10 sm:py-14
-                lg:grid-cols-12 lg:items-center lg:gap-12 lg:px-12 lg:py-20">
-
-        <h2 class="text-3xl font-semibold tracking-tight sm:text-4xl
-                   lg:col-span-7 lg:text-5xl">
-            Dealer <span class="text-red-600">Quote Here.</span>
-        </h2>
-
-        <p class="max-w-md text-base leading-7 text-zinc-600
-                  sm:text-lg sm:leading-8 lg:col-span-5">
-            Discover a new perspective on every drive.
-            Your next chapter begins with Toyota Dagupan.
-        </p>
-    </div>
-
 </section>
 
 <!-- SERVICE SECTION -->
 <section id="services" aria-labelledby="services-heading"
     class="relative isolate scroll-mt-24 overflow-hidden bg-zinc-950 text-white">
+
     <!-- Workshop photo -->
-    <div class="relative h-56 w-full sm:h-72
-                lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[58%]">
-        <img src="/static/maintenance-GiBGTARx.jpg" alt="Toyota Service Center" loading="lazy"
-            class="h-full w-full object-cover object-center">
+    <div x-data="{ shown: false }" x-intersect:enter.once="shown = true" :data-shown="shown"
+        class="group/r relative h-56 w-full overflow-hidden sm:h-72 lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[58%]">
+        <img src="/static/toyota-maintenance.png" alt="Toyota Service Center" loading="lazy"
+            class="h-full w-full object-cover object-center transition-all duration-[1600ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none motion-safe:scale-110 motion-safe:opacity-0 group-data-[shown=true]/r:scale-100 group-data-[shown=true]/r:opacity-100">
+        <!-- Soft blend into the band above -->
+        <div aria-hidden="true" class="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-zinc-950 to-transparent"></div>
     </div>
 
     <!-- Angled edge between the text and photo on desktop -->
-    <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 hidden w-[53%]
-               bg-zinc-950 lg:block
-               lg:[clip-path:polygon(0_0,100%_0,82%_100%,0_100%)]"></div>
+    <div aria-hidden="true"
+        class="pointer-events-none absolute inset-y-0 left-0 hidden w-[53%] bg-zinc-950 lg:block lg:[clip-path:polygon(0_0,100%_0,82%_100%,0_100%)]"></div>
 
     <!-- Service details -->
-    <div class="relative mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14
-                lg:grid lg:min-h-[30rem] lg:grid-cols-12 lg:items-center lg:py-20">
-        <div class="lg:col-span-5 lg:pr-8">
+    <div class="relative mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14 lg:grid lg:min-h-[30rem] lg:grid-cols-12 lg:items-center lg:py-20">
+        <div x-data="{ shown: false }" x-intersect:enter.once.half="shown = true" :data-shown="shown"
+            class="group/r lg:col-span-5 lg:pr-8">
             <h2 id="services-heading" class="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-                Schedule
-                <span class="block">Toyota Service</span>
+                <span class="block overflow-hidden pb-1">
+                    <span class="block transition-transform duration-1000 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none motion-safe:translate-y-[105%] group-data-[shown=true]/r:translate-y-0">Schedule</span>
+                </span>
+                <span class="block overflow-hidden pb-1">
+                    <span class="block transition-transform delay-150 duration-1000 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none motion-safe:translate-y-[105%] group-data-[shown=true]/r:translate-y-0">Toyota Service</span>
+                </span>
             </h2>
 
-            <p class="mt-5 max-w-md text-base leading-7 text-zinc-300">
+            <p class="mt-5 max-w-md text-base leading-7 text-zinc-300 transition-all delay-300 duration-700 motion-reduce:transition-none motion-safe:translate-y-6 motion-safe:opacity-0 group-data-[shown=true]/r:translate-y-0 group-data-[shown=true]/r:opacity-100">
                 Keep your Toyota running at peak performance with our expert
                 maintenance services. Schedule your appointment online and
                 experience professional care from certified technicians.
             </p>
 
-            <a href="/schedule" class="group mt-7 inline-flex min-h-12 w-full items-center
-                       justify-center gap-4 bg-red-600 px-6 py-3 text-sm
-                       font-semibold text-white transition-colors hover:bg-red-700
-                       focus-visible:outline-2 focus-visible:outline-offset-4
-                       focus-visible:outline-white sm:w-auto">
-                Schedule Maintenance
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-5 shrink-0 motion-safe:transition-transform
-                           motion-safe:group-hover:translate-x-1">
-                    <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-            </a>
+            <div class="mt-7 transition-all delay-500 duration-700 motion-reduce:transition-none motion-safe:translate-y-6 motion-safe:opacity-0 group-data-[shown=true]/r:translate-y-0 group-data-[shown=true]/r:opacity-100">
+                <a href="/schedule"
+                    class="group inline-flex min-h-12 w-full items-center justify-center gap-4 bg-red-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:w-auto">
+                    Schedule Maintenance
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        class="size-5 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1">
+                        <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </a>
+            </div>
         </div>
     </div>
 </section>
-
 
 <!-- Team Section -->
 <section id="team" class="bg-white text-black py-16 px-6 scroll-p-24 md:px-16 lg:px-24 xl:px-32">

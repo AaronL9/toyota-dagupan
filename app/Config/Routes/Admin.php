@@ -5,11 +5,9 @@ use CodeIgniter\Router\RouteCollection;
 /**
  * @var RouteCollection $routes
  */
-// $routes->get('/', 'Home::index');
 
 $routes->group('admin', ['filter' => 'admin'], function ($routes) {
     $routes->get('login', 'Admin\Auth::index');
-
     $routes->post('login', 'Admin\Auth::login');
 });
 
@@ -25,6 +23,11 @@ $routes->group('admin', ['filter' => 'adminlogin'], function ($routes) {
     $routes->delete('banners/(:segment)', "Admin\Banner::delete/$1");
 
     $routes->get('banners/new', "Admin\Banner::new");
+
+    $routes->get('employees', "Admin\Employee::index");
+    $routes->get('employees/new', "Admin\Employee::new");
+    $routes->get('employees/(:segment)/edit', "Admin\Employee::edit/$1");
+    $routes->get('employees/(:segment)/profile-picture', "Admin\Employee::profilePicture/$1");
 });
 
 try {

@@ -4,6 +4,10 @@ import './style.css';
 import Alpine from 'alpinejs';
 window.Alpine = Alpine;
 
+import intersect from '@alpinejs/intersect'
+
+Alpine.plugin(intersect)
+
 import Swal from 'sweetalert2';
 
 import VehiclePage from './Pages/vehicle';
