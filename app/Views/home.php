@@ -273,7 +273,7 @@
                 "isCentered": true,
                 "isDraggable": true,
                 "isAutoPlay": true,
-                "speed": 4000,
+                "speed": 2500,
                 "isInfiniteLoop": true
             }' class="relative mt-10">
 
